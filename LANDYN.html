@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diseño Web Responsivo & jQuery | Guía Completa</title>
+
+    <!-- ==================== JQUERY CDN ==================== -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js">
+    </script>
+
+    <!-- ==================== ESTILOS CSS ==================== -->
+    <style>
+        :root {
+            --color-primario: #1a1a2e;
+            --color-secundario: #16213e;
+            --color-acento: #e94560;
+            --color-acento2: #0f3460;
+            --color-texto: #e0e0e0;
+            --color-texto-oscuro: #333;
+            --color-blanco: #ffffff;
+            --color-fondo: #f5f5f5;
+            --color-exito: #27ae60;
+            --color-error: #e74c3c;
+            --color-warning: #f39c12;
+            --sombra: 0 4px 20px rgba(0, 0, 0, 0.15);
+            --sombra-fuerte: 0 8px 32px rgba(0, 0, 0, 0.25);
+            --borde-redondo: 12px;
+            --transicion: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --fuente-principal: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --fuente-titulos: 'Georgia', 'Times New Roman', serif;
+            --fuente-codigo: 'Fira Code', 'Consolas', 'Courier New', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 70px;
+        }
+
+        body {
+            font-family: var(--fuente-principal);
+            background: var(--color-fondo);
+            color: var(--color-texto-oscuro);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ==================== NAVBAR / MENÚ DESPLEGABLE ==================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--color-primario);
+            z-index: 1000;
+            box-shadow: var(--sombra-fuerte);
+            transition: var(--transicion);
+        }
+        .navbar.scrolled {
+            background: rgba(26, 26, 46, 0.97);
+            backdrop-filter: blur(10px);
+        }
+        .navbar .contenedor-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            height: 70px;
+        }
+        .navbar .logo {
+            font-family: var(--fuente-titulos);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-blanco);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+        .navbar .logo span {
+            color: var(--color-acento);
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 0.3rem;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--color-blanco);
+            text-decoration: none;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            transition: var(--transicion);
+            font-size: 0.95rem;
+            white-space: nowrap;
+            position: relative;
+        }
+        .nav-links a:hover,
+        .nav-links a.activo {
+            background: var(--color-acento);
+            color: #fff;
+        }
+        /* Submenú desplegable */
+        .dropdown {
+            position: relative;
+        }
+        .dropdown .submenu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--color-secundario);
+            border-radius: 0 0 var(--borde-redondo) var(--borde-redondo);
+            list-style: none;
+            min-width: 220px;
+            box-shadow: var(--sombra-fuerte);
+            overflow: hidden;
+            z-index: 1001;
+        }
+        .dropdown:hover .submenu {
+            display: block;
+            animation: fadeInDown 0.3s ease forwards;
+        }
+        .submenu li a {
+            display: block;
+            padding: 0.7rem 1.2rem;
+            border-radius: 0;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .submenu li a:hover {
+            background: var(--color-acento2);
+            padding-left: 1.6rem;
+        }
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hamburguesa para móvil */
+        .hamburguesa {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+            z-index: 1002;
+            padding: 8px;
+        }
+        .hamburguesa span {
+            width: 30px;
+            height: 3px;
+            background: var(--color-blanco);
+            border-radius: 3px;
+            transition: var(--transicion);
+            display: block;
+        }
+        .hamburguesa.activo span:nth-child(1) {
+            transform: rotate(45deg) translate(7px, 7px);
+        }
+        .hamburguesa.activo span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburguesa.activo span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* ==================== HERO / CARRUSEL ==================== */
+        .hero-carrusel {
+            position: relative;
+            width: 100%;
+            height: 85vh;
+            min-height: 500px;
+            overflow: hidden;
+            margin-top: 70px;
+        }
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.9s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .slide.activo {
+            opacity: 1;
+        }
+        .slide:nth-child(1) {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        .slide:nth-child(2) {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 50%, #e94560 100%);
+        }
+        .slide:nth-child(3) {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 40%, #1a1a2e 100%);
+        }
+        .slide-contenido {
+            color: var(--color-blanco);
+            max-width: 750px;
+            padding: 2rem;
+            z-index: 2;
+        }
+        .slide-contenido h1 {
+            font-family: var(--fuente-titulos);
+            font-size: 3.2rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+        .slide-contenido p {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+        .slide-contenido .btn-hero {
+            display: inline-block;
+            padding: 0.9rem 2.2rem;
+            background: var(--color-acento);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: var(--transicion);
+            box-shadow: 0 6px 20px rgba(233, 68, 96, 0.4);
+        }
+        .slide-contenido .btn-hero:hover {
+            background: #ff5a75;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(233, 68, 96, 0.55);
+        }
+        /* Controles carrusel */
+        .carrusel-flechas {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            z-index: 5;
+        }
+        .carrusel-flechas button {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: var(--transicion);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .carrusel-flechas button:hover {
+            background: var(--color-acento);
+            border-color: var(--color-acento);
+        }
+        .carrusel-puntos {
+            position: absolute;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 5;
+        }
+        .carrusel-puntos span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: var(--transicion);
+        }
+        .carrusel-puntos span.activo {
+            background: var(--color-acento);
+            transform: scale(1.4);
+        }
+
+        /* ==================== SECCIONES GENERALES ==================== */
+        .seccion {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .seccion-oscura {
+            background: var(--color-secundario);
+            color: var(--color-texto);
+            max-width: 100%;
+            padding: 5rem 2rem;
+        }
+        .seccion-oscura .contenido-seccion {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .seccion h2 {
+            font-family: var(--fuente-titulos);
+            font-size: 2.4rem;
+            text-align: center;
+            margin-bottom: 0.6rem;
+            position: relative;
+            color: var(--color-primario);
+        }
+        .seccion-oscura h2 {
+            color: var(--color-blanco);
+        }
+        .seccion h2::after {
+            content: '';
+            display: block;
+            width: 70px;
+            height: 4px;
+            background: var(--color-acento);
+            margin: 0.8rem auto 2rem;
+            border-radius: 2px;
+        }
+        .subtitulo-seccion {
+            text-align: center;
+            color: #666;
+            margin-bottom: 2.5rem;
+            font-size: 1.1rem;
+        }
+        .seccion-oscura .subtitulo-seccion {
+            color: #aaa;
+        }
+
+        /* ==================== TARJETAS ==================== */
+        .tarjetas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .tarjeta {
+            background: #fff;
+            border-radius: var(--borde-redondo);
+            padding: 2rem;
+            box-shadow: var(--sombra);
+            transition: var(--transicion);
+            border-left: 5px solid var(--color-acento);
+            text-align: center;
+        }
+        .tarjeta:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--sombra-fuerte);
+        }
+        .tarjeta .icono-tarjeta {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .tarjeta h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.7rem;
+            color: var(--color-primario);
+        }
+        .tarjeta p {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        /* ==================== TABLAS (Diseño con rejillas) ==================== */
+        .tabla-contenedor {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: var(--borde-redondo);
+            box-shadow: var(--sombra);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            min-width: 600px;
+        }
+        table thead {
+            background: var(--color-primario);
+            color: #fff;
+        }
+        table th,
+        table td {
+            padding: 1rem 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        table tbody tr:hover {
+            background: #f8f9ff;
+        }
+        table tbody tr:nth-child(even) {
+            background: #fafafa;
+        }
+        table tbody tr:nth-child(even):hover {
+            background: #f0f2ff;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-exito {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        /* ==================== GRIDVIEW (Rejilla visual) ==================== */
+        .grid-demo {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .grid-item {
+            background: var(--color-acento2);
+            color: #fff;
+            padding: 1.2rem 0.5rem;
+            border-radius: 8px;
+            transition: var(--transicion);
+            cursor: default;
+        }
+        .grid-item:hover {
+            background: var(--color-acento);
+            transform: scale(1.03);
+        }
+        .grid-item.span-12 {
+            grid-column: span 12;
+        }
+        .grid-item.span-6 {
+            grid-column: span 6;
+        }
+        .grid-item.span-4 {
+            grid-column: span 4;
+        }
+        .grid-item.span-3 {
+            grid-column: span 3;
+        }
+        .grid-item.span-2 {
+            grid-column: span 2;
+        }
+        .grid-item.span-8 {
+            grid-column: span 8;
+        }
+
+        /* ==================== BOTONES Y FORMAS ==================== */
+        .botones-demo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: var(--transicion);
+            letter-spacing: 0.3px;
+        }
+        .btn-primario {
+            background: var(--color-acento);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(233, 68, 96, 0.35);
+        }
+        .btn-primario:hover {
+            background: #ff5a75;
+            transform: translateY(-2px);
+        }
+        .btn-secundario {
+            background: transparent;
+            color: var(--color-primario);
+            border: 2px solid var(--color-primario);
+        }
+        .btn-secundario:hover {
+            background: var(--color-primario);
+            color: #fff;
+        }
+        .btn-redondo {
+            border-radius: 50px;
+            padding: 0.75rem 2.2rem;
+        }
+        .btn-pequeno {
+            padding: 0.45rem 1.1rem;
+            font-size: 0.85rem;
+        }
+        .btn-grande {
+            padding: 1rem 2.8rem;
+            font-size: 1.2rem;
+        }
+        .btn-exito {
+            background: var(--color-exito);
+            color: #fff;
+        }
+        .btn-exito:hover {
+            background: #219a52;
+        }
+
+        /* ==================== MODAL ==================== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.activo {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal {
+            background: #fff;
+            border-radius: var(--borde-redondo);
+            padding: 2.5rem;
+            max-width: 550px;
+            width: 90%;
+            box-shadow: var(--sombra-fuerte);
+            position: relative;
+            animation: slideUp 0.4s ease;
+            text-align: center;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .modal .cerrar-modal {
+            position: absolute;
+            top: 12px;
+            right: 18px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #999;
+            transition: var(--transicion);
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+        .modal .cerrar-modal:hover {
+            color: var(--color-error);
+            transform: rotate(90deg);
+        }
+        .modal h3 {
+            font-family: var(--fuente-titulos);
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            color: var(--color-primario);
+        }
+        .modal .icono-modal {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ==================== FORMULARIOS ==================== */
+        .formulario {
+            background: #fff;
+            padding: 2.5rem;
+            border-radius: var(--borde-redondo);
+            box-shadow: var(--sombra);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .formulario h3 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--color-primario);
+            font-family: var(--fuente-titulos);
+        }
+        .campo {
+            margin-bottom: 1.3rem;
+            position: relative;
+        }
+        .campo label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #444;
+            font-size: 0.9rem;
+        }
+        .campo input,
+        .campo textarea,
+        .campo select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: var(--fuente-principal);
+            transition: var(--transicion);
+            background: #fafafa;
+        }
+        .campo input:focus,
+        .campo textarea:focus,
+        .campo select:focus {
+            outline: none;
+            border-color: var(--color-acento);
+            box-shadow: 0 0 0 3px rgba(233, 68, 96, 0.1);
+            background: #fff;
+        }
+        .campo .error-msg {
+            color: var(--color-error);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+        .campo.error input,
+        .campo.error textarea {
+            border-color: var(--color-error);
+        }
+        .campo.error .error-msg {
+            display: block;
+            animation: shake 0.4s ease;
+        }
+        .campo.exito input,
+        .campo.exito textarea {
+            border-color: var(--color-exito);
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-6px);
+            }
+            75% {
+                transform: translateX(6px);
+            }
+        }
+        .mensaje-exito {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+        .mensaje-exito.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* ==================== TIPOGRAFÍA ==================== */
+        .tipografia-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .tipo-caja {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: var(--borde-redondo);
+            box-shadow: var(--sombra);
+            text-align: center;
+            transition: var(--transicion);
+        }
+        .tipo-caja:hover {
+            transform: translateY(-3px);
+        }
+        .tipo-caja .muestra {
+            font-size: 2rem;
+            margin-bottom: 0.4rem;
+        }
+        .tipo-caja .nombre-fuente {
+            font-size: 0.85rem;
+            color: #888;
+            font-family: var(--fuente-codigo);
+        }
+        .fuente-serif {
+            font-family: var(--fuente-titulos);
+        }
+        .fuente-sans {
+            font-family: var(--fuente-principal);
+        }
+        .fuente-mono {
+            font-family: var(--fuente-codigo);
+        }
+
+        /* ==================== COMPATIBILIDAD NAVEGADORES ==================== */
+        .browser-icons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .browser-card {
+            text-align: center;
+            font-size: 3.5rem;
+            transition: var(--transicion);
+            cursor: default;
+        }
+        .browser-card:hover {
+            transform: scale(1.2);
+        }
+        .browser-card span {
+            display: block;
+            font-size: 0.9rem;
+            font-family: var(--fuente-principal);
+            margin-top: 0.3rem;
+            color: #666;
+        }
+
+        /* ==================== ANIMACIÓN DEMO ==================== */
+        .caja-animada {
+            width: 100px;
+            height: 100px;
+            background: var(--color-acento);
+            border-radius: 16px;
+            margin: 1.5rem auto;
+            cursor: pointer;
+            transition: var(--transicion);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        .zona-eventos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .evento-btn {
+            padding: 0.7rem 1.4rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+            transition: var(--transicion);
+            background: var(--color-acento2);
+            color: #fff;
+        }
+        .evento-btn:hover {
+            background: var(--color-acento);
+        }
+        .contador-clicks {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-acento);
+            margin: 1rem 0;
+        }
+
+        /* ==================== COMPONENTES ADICIONALES ==================== */
+        .componentes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .comp-card {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: var(--borde-redondo);
+            text-align: center;
+            box-shadow: var(--sombra);
+            transition: var(--transicion);
+        }
+        .comp-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--sombra-fuerte);
+        }
+        .comp-card .comp-icono {
+            font-size: 2.8rem;
+            margin-bottom: 0.6rem;
+        }
+        .comp-card h4 {
+            font-size: 1rem;
+            color: var(--color-primario);
+        }
+
+        /* ==================== FOOTER ==================== */
+        footer {
+            background: var(--color-primario);
+            color: #bbb;
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.9rem;
+        }
+        footer a {
+            color: var(--color-acento);
+            text-decoration: none;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .hamburguesa {
+                display: flex;
+            }
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: var(--color-primario);
+                flex-direction: column;
+                padding: 1rem;
+                gap: 0;
+                transform: translateY(-120%);
+                transition: transform 0.4s ease;
+                box-shadow: var(--sombra-fuerte);
+                max-height: 80vh;
+                overflow-y: auto;
+            }
+            .nav-links.activo {
+                transform: translateY(0);
+            }
+            .nav-links a {
+                padding: 1rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                display: block;
+            }
+            .dropdown .submenu {
+                position: static;
+                background: var(--color-acento2);
+                border-radius: 0;
+                box-shadow: none;
+                display: none;
+            }
+            .dropdown .submenu.activo {
+                display: block;
+            }
+            .dropdown:hover .submenu {
+                display: none;
+            }
+            .dropdown .submenu.activo {
+                display: block;
+            }
+            .slide-contenido h1 {
+                font-size: 2rem;
+            }
+            .slide-contenido p {
+                font-size: 1rem;
+            }
+            .hero-carrusel {
+                height: 60vh;
+                min-height: 380px;
+            }
+            .grid-demo {
+                grid-template-columns: repeat(6, 1fr);
+                font-size: 0.7rem;
+                gap: 0.5rem;
+            }
+            .grid-item.span-6,
+            .grid-item.span-4,
+            .grid-item.span-3,
+            .grid-item.span-2,
+            .grid-item.span-8 {
+                grid-column: span 6;
+            }
+            .grid-item.span-12 {
+                grid-column: span 6;
+            }
+            .seccion {
+                padding: 3rem 1rem;
+            }
+            .seccion h2 {
+                font-size: 1.8rem;
+            }
+        }
+        @media (max-width: 400px) {
+            .grid-demo {
+                grid-template-columns: repeat(3, 1fr);
+                font-size: 0.65rem;
+            }
+            .grid-item.span-6,
+            .grid-item.span-4,
+            .grid-item.span-3,
+            .grid-item.span-2,
+            .grid-item.span-8,
+            .grid-item.span-12 {
+                grid-column: span 3;
+            }
+            .slide-contenido h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== NAVBAR CON MENÚ DESPLEGABLE ==================== -->
+    <nav class="navbar" id="navbar">
+        <div class="contenedor-nav">
+            <a href="#" class="logo">&lt;Web<span>Responsivo</span>/&gt;</a>
+            <div class="hamburguesa" id="hamburguesa" aria-label="Menú de navegación">
+                <span></span><span></span><span></span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#inicio" class="activo">Inicio</a></li>
+                <li class="dropdown">
+                    <a href="#diseno">Diseño ▼</a>
+                    <ul class="submenu">
+                        <li><a href="#introduccion">Introducción</a></li>
+                        <li><a href="#compatibilidad">Compatibilidad</a></li>
+                        <li><a href="#tipografia">Tipografía</a></li>
+                        <li><a href="#formularios">Formularios</a></li>
+                        <li><a href="#gridview">Grid & Tablas</a></li>
+                        <li><a href="#carrusel">Carrusel</a></li>
+                        <li><a href="#componentes">Componentes</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#jquery-seccion">jQuery ▼</a>
+                    <ul class="submenu">
+                        <li><a href="#jquery-desarrollo">Desarrollo Web</a></li>
+                        <li><a href="#jquery-animacion">Animación</a></li>
+                        <li><a href="#jquery-eventos">Manejo de Eventos</a></li>
+                        <li><a href="#jquery-validacion">Validación</a></li>
+                    </ul>
+                </li>
+                <li><a href="#formularios">Contacto</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO / CARRUSEL DE IMÁGENES ==================== -->
+    <section class="hero-carrusel" id="inicio">
+        <div class="slide activo" id="slide1">
+            <div class="slide-contenido">
+                <h1>🌐 Diseño Web Responsivo</h1>
+                <p>Aprende a crear sitios que se adaptan a cualquier dispositivo, desde móviles hasta pantallas de escritorio.</p>
+                <a href="#introduccion" class="btn-hero">Comenzar Ahora</a>
+            </div>
+        </div>
+        <div class="slide" id="slide2">
+            <div class="slide-contenido">
+                <h1>⚡ jQuery Simplificado</h1>
+                <p>Domina la librería que revolucionó el desarrollo web: animaciones, eventos y validación de formularios.</p>
+                <a href="#jquery-seccion" class="btn-hero">Explorar jQuery</a>
+            </div>
+        </div>
+        <div class="slide" id="slide3">
+            <div class="slide-contenido">
+                <h1>🎨 Componentes Modernos</h1>
+                <p>Grid systems, modales, carruseles y mucho más para construir interfaces profesionales.</p>
+                <a href="#componentes" class="btn-hero">Ver Componentes</a>
+            </div>
+        </div>
+        <!-- Controles -->
+        <div class="carrusel-puntos" id="carruselPuntos">
+            <span class="activo" data-slide="0"></span>
+            <span data-slide="1"></span>
+            <span data-slide="2"></span>
+        </div>
+        <div class="carrusel-flechas">
+            <button id="flechaAnterior" aria-label="Anterior">◀</button>
+            <button id="flechaSiguiente" aria-label="Siguiente">▶</button>
+        </div>
+    </section>
+
+    <!-- ==================== INTRODUCCIÓN ==================== -->
+    <section class="seccion" id="introduccion">
+        <h2>📱 Introducción al Diseño Web Responsivo</h2>
+        <p class="subtitulo-seccion">El diseño web responsivo (RWD) es una técnica que permite que un sitio web se adapte automáticamente al tamaño de pantalla del dispositivo del usuario.</p>
+        <div class="tarjetas-grid">
+            <div class="tarjeta">
+                <div class="icono-tarjeta">📐</div>
+                <h3>Media Queries</h3>
+                <p>Reglas CSS que aplican estilos condicionalmente según el ancho de la pantalla, permitiendo layouts fluidos y adaptables.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">🖥️📱</div>
+                <h3>Mobile First</h3>
+                <p>Estrategia que prioriza el diseño para dispositivos móviles y luego escala hacia pantallas más grandes con <code>min-width</code>.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">📏</div>
+                <h3>Unidades Relativas</h3>
+                <p>Uso de <code>%, vw, vh, rem, em</code> en lugar de píxeles fijos para lograr escalabilidad en todos los dispositivos.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COMPATIBILIDAD CON NAVEGADORES ==================== -->
+    <section class="seccion-oscura" id="compatibilidad">
+        <div class="contenido-seccion">
+            <h2>🌍 Compatibilidad con los Navegadores</h2>
+            <p class="subtitulo-seccion">Un sitio responsivo debe funcionar correctamente en los principales navegadores del mercado.</p>
+            <div class="browser-icons">
+                <div class="browser-card">🌐<span>Chrome</span></div>
+                <div class="browser-card">🦊<span>Firefox</span></div>
+                <div class="browser-card">🧭<span>Safari</span></div>
+                <div class="browser-card">🔷<span>Edge</span></div>
+                <div class="browser-card">🎭<span>Opera</span></div>
+            </div>
+            <p style="text-align:center; margin-top:1.5rem; color:#ccc;">
+                Se recomienda usar prefijos CSS (<code>-webkit-</code>, <code>-moz-</code>) y herramientas como <strong>Autoprefixer</strong> para garantizar compatibilidad cruzada. También es clave probar en dispositivos reales y usar <strong>Can I Use</strong> para verificar soporte de características.
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== MENÚ DESPLEGABLE (EXPLICACIÓN) ==================== -->
+    <section class="seccion" id="menu-desplegable">
+        <h2>📂 Menú Desplegable</h2>
+        <p class="subtitulo-seccion">La barra de navegación de esta misma página es un ejemplo funcional de menú desplegable responsivo.</p>
+        <div class="tarjetas-grid">
+            <div class="tarjeta">
+                <div class="icono-tarjeta">💻</div>
+                <h3>En Escritorio</h3>
+                <p>El menú "Diseño ▼" y "jQuery ▼" despliegan submenús al pasar el cursor (<code>:hover</code>), con una animación suave de entrada.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">📱</div>
+                <h3>En Móvil</h3>
+                <p>Se transforma en un menú tipo "hamburguesa". Al tocar, se despliega verticalmente. Los submenús se expanden con un clic.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">♿</div>
+                <h3>Accesibilidad</h3>
+                <p>Incluye atributos <code>aria-label</code>, navegación por teclado y estructura semántica con listas <code>&lt;ul&gt;</code> y <code>&lt;li&gt;</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TIPOGRAFÍA, FORMAS Y BOTONES ==================== -->
+    <section class="seccion-oscura" id="tipografia">
+        <div class="contenido-seccion">
+            <h2>🔤 Tipografía, Formas y Botones</h2>
+            <p class="subtitulo-seccion">La elección tipográfica y el diseño de botones son esenciales para la identidad visual y la usabilidad.</p>
+
+            <!-- Tipografía -->
+            <h3 style="color:#fff; margin-bottom:1rem;">🎨 Muestras Tipográficas</h3>
+            <div class="tipografia-demo">
+                <div class="tipo-caja">
+                    <div class="muestra fuente-serif">Georgia Serif</div>
+                    <span class="nombre-fuente">--fuente-titulos</span>
+                    <p style="font-size:0.85rem;color:#666;">Elegancia y tradición para encabezados</p>
+                </div>
+                <div class="tipo-caja">
+                    <div class="muestra fuente-sans">Segoe UI Sans</div>
+                    <span class="nombre-fuente">--fuente-principal</span>
+                    <p style="font-size:0.85rem;color:#666;">Limpieza y legibilidad para cuerpo de texto</p>
+                </div>
+                <div class="tipo-caja">
+                    <div class="muestra fuente-mono">Fira Code Mono</div>
+                    <span class="nombre-fuente">--fuente-codigo</span>
+                    <p style="font-size:0.85rem;color:#666;">Perfecta para fragmentos de código</p>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <h3 style="color:#fff; margin:2rem 0 1rem;">🔘 Variedad de Botones</h3>
+            <div class="botones-demo">
+                <button class="btn btn-primario">Primario</button>
+                <button class="btn btn-secundario">Secundario</button>
+                <button class="btn btn-primario btn-redondo">Redondo</button>
+                <button class="btn btn-exito btn-grande">Grande</button>
+                <button class="btn btn-secundario btn-pequeno">Pequeño</button>
+                <button class="btn btn-primario" style="border-radius:4px;">Cuadrado</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FORMULARIOS Y MODALES ==================== -->
+    <section class="seccion" id="formularios">
+        <h2>📝 Formularios y Modales</h2>
+        <p class="subtitulo-seccion">Formulario con validación jQuery y un modal de confirmación al enviar correctamente.</p>
+        <div class="formulario" id="formularioContacto">
+            <h3>📬 Contáctanos</h3>
+            <div class="campo" id="campoNombre">
+                <label for="nombre">Nombre completo *</label>
+                <input type="text" id="nombre" placeholder="Ej: María García">
+                <span class="error-msg">El nombre debe tener al menos 3 caracteres.</span>
+            </div>
+            <div class="campo" id="campoEmail">
+                <label for="email">Correo electrónico *</label>
+                <input type="email" id="email" placeholder="Ej: maria@correo.com">
+                <span class="error-msg">Ingresa un correo electrónico válido.</span>
+            </div>
+            <div class="campo" id="campoAsunto">
+                <label for="asunto">Asunto *</label>
+                <select id="asunto">
+                    <option value="">Selecciona una opción</option>
+                    <option value="consulta">Consulta general</option>
+                    <option value="soporte">Soporte técnico</option>
+                    <option value="colaboracion">Colaboración</option>
+                </select>
+                <span class="error-msg">Selecciona un asunto.</span>
+            </div>
+            <div class="campo" id="campoMensaje">
+                <label for="mensaje">Mensaje *</label>
+                <textarea id="mensaje" rows="4" placeholder="Escribe tu mensaje aquí..."></textarea>
+                <span class="error-msg">El mensaje debe tener al menos 10 caracteres.</span>
+            </div>
+            <button type="submit" class="btn btn-primario btn-redondo" id="btnEnviar" style="width:100%;">Enviar Mensaje ✉️</button>
+            <div class="mensaje-exito" id="mensajeExito">✅ ¡Formulario enviado con éxito! Revisa el modal de confirmación.</div>
+        </div>
+        <p style="text-align:center; margin-top:1rem;">
+            <button class="btn btn-secundario" id="btnAbrirModal">Abrir Modal de Ejemplo 🔍</button>
+        </p>
+    </section>
+
+    <!-- ==================== MODAL ==================== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <button class="cerrar-modal" id="cerrarModal">&times;</button>
+            <div class="icono-modal">🎉</div>
+            <h3 id="modalTitulo">¡Operación Exitosa!</h3>
+            <p id="modalMensaje">Tu formulario ha sido procesado correctamente. Este es un modal construido con HTML, CSS y jQuery.</p>
+            <button class="btn btn-primario btn-redondo" id="btnCerrarModal">Entendido</button>
+        </div>
+    </div>
+
+    <!-- ==================== DISEÑO CON REJILLAS (GRIDVIEW) Y TABLAS ==================== -->
+    <section class="seccion-oscura" id="gridview">
+        <div class="contenido-seccion">
+            <h2>📊 Diseño con Rejillas (Grid View) y Tablas</h2>
+            <p class="subtitulo-seccion">CSS Grid permite crear layouts complejos de 12 columnas. Las tablas organizan datos estructurados.</p>
+
+            <!-- Grid de 12 columnas -->
+            <h3 style="color:#fff; margin-bottom:1rem;">🧱 Sistema de Rejilla (12 columnas)</h3>
+            <div class="grid-demo">
+                <div class="grid-item span-12">span 12</div>
+                <div class="grid-item span-6">span 6</div>
+                <div class="grid-item span-6">span 6</div>
+                <div class="grid-item span-4">span 4</div>
+                <div class="grid-item span-4">span 4</div>
+                <div class="grid-item span-4">span 4</div>
+                <div class="grid-item span-3">span 3</div>
+                <div class="grid-item span-3">span 3</div>
+                <div class="grid-item span-3">span 3</div>
+                <div class="grid-item span-3">span 3</div>
+                <div class="grid-item span-8">span 8</div>
+                <div class="grid-item span-4">span 4</div>
+            </div>
+
+            <!-- Tabla -->
+            <h3 style="color:#fff; margin:2.5rem 0 1rem;">📋 Tabla de Compatibilidad</h3>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Característica</th>
+                            <th>Chrome</th>
+                            <th>Firefox</th>
+                            <th>Safari</th>
+                            <th>Edge</th>
+                            <th>Soporte</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>CSS Grid</td>
+                            <td>✅</td><td>✅</td><td>✅</td><td>✅</td>
+                            <td><span class="badge badge-exito">Excelente</span></td>
+                        </tr>
+                        <tr>
+                            <td>Flexbox</td>
+                            <td>✅</td><td>✅</td><td>✅</td><td>✅</td>
+                            <td><span class="badge badge-exito">Excelente</span></td>
+                        </tr>
+                        <tr>
+                            <td>Media Queries</td>
+                            <td>✅</td><td>✅</td><td>✅</td><td>✅</td>
+                            <td><span class="badge badge-exito">Excelente</span></td>
+                        </tr>
+                        <tr>
+                            <td>Viewport Units</td>
+                            <td>✅</td><td>✅</td><td>✅</td><td>✅</td>
+                            <td><span class="badge badge-info">Bueno</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CARRUSEL E IMÁGENES (EXPLICACIÓN) ==================== -->
+    <section class="seccion" id="carrusel">
+        <h2>🖼️ Carrusel e Imágenes</h2>
+        <p class="subtitulo-seccion">El carrusel del Hero (parte superior) está construido con HTML, CSS y jQuery, sin plugins externos.</p>
+        <div class="tarjetas-grid">
+            <div class="tarjeta">
+                <div class="icono-tarjeta">🔄</div>
+                <h3>Transiciones Suaves</h3>
+                <p>Cambio de slides con <code>opacity</code> y transiciones CSS de 0.9s para una experiencia visual fluida.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">🎯</div>
+                <h3>Controles Manuales</h3>
+                <p>Flechas de navegación y puntos indicadores. Cada 5 segundos avanza automáticamente al siguiente slide.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">📱</div>
+                <h3>Imágenes Responsivas</h3>
+                <p>Los slides usan fondos con gradientes CSS. En producción se recomienda <code>srcset</code> y <code>picture</code> para imágenes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COMPONENTES ADICIONALES ==================== -->
+    <section class="seccion-oscura" id="componentes">
+        <div class="contenido-seccion">
+            <h2>🧩 Componentes Adicionales de Diseño</h2>
+            <p class="subtitulo-seccion">Elementos UI que enriquecen la experiencia de usuario en cualquier sitio moderno.</p>
+            <div class="componentes-grid">
+                <div class="comp-card">
+                    <div class="comp-icono">🔔</div>
+                    <h4>Notificaciones Toast</h4>
+                </div>
+                <div class="comp-card">
+                    <div class="comp-icono">⬆️</div>
+                    <h4>Botón "Volver arriba"</h4>
+                </div>
+                <div class="comp-card">
+                    <div class="comp-icono">💬</div>
+                    <h4>Tooltips</h4>
+                </div>
+                <div class="comp-card">
+                    <div class="comp-icono">🔄</div>
+                    <h4>Spinners de carga</h4>
+                </div>
+                <div class="comp-card">
+                    <div class="comp-icono">📑</div>
+                    <h4>Acordeones</h4>
+                </div>
+                <div class="comp-card">
+                    <div class="comp-icono">🏷️</div>
+                    <h4>Badges y etiquetas</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== JQUERY: DESARROLLO WEB ==================== -->
+    <section class="seccion" id="jquery-desarrollo">
+        <h2>💻 Desarrollo Web con jQuery</h2>
+        <p class="subtitulo-seccion">jQuery simplifica la manipulación del DOM, las peticiones AJAX y la creación de interfaces interactivas.</p>
+        <div class="tarjetas-grid">
+            <div class="tarjeta">
+                <div class="icono-tarjeta">🎯</div>
+                <h3>Selectores Poderosos</h3>
+                <p><code>$('.clase')</code>, <code>$('#id')</code>, <code>$('[atributo]')</code> — seleccionan elementos del DOM de forma intuitiva usando sintaxis CSS.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">🔧</div>
+                <h3>Manipulación del DOM</h3>
+                <p>Métodos como <code>.html()</code>, <code>.append()</code>, <code>.addClass()</code>, <code>.css()</code> permiten modificar la página dinámicamente.</p>
+            </div>
+            <div class="tarjeta">
+                <div class="icono-tarjeta">🌐</div>
+                <h3>AJAX Simplificado</h3>
+                <p><code>$.ajax()</code>, <code>$.get()</code>, <code>$.post()</code> — comunicación asíncrona con servidores sin recargar la página.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== JQUERY: ANIMACIÓN ==================== -->
+    <section class="seccion-oscura" id="jquery-animacion">
+        <div class="contenido-seccion">
+            <h2>✨ Animación con jQuery</h2>
+            <p class="subtitulo-seccion">jQuery ofrece métodos como <code>.animate()</code>, <code>.fadeIn()</code>, <code>.slideToggle()</code> para crear efectos visuales.</p>
+            <div style="text-align:center;">
+                <div class="caja-animada" id="cajaAnimada">¡Anímame!</div>
+                <div class="botones-demo">
+                    <button class="evento-btn" id="btnAnimar1">🔽 Slide Toggle</button>
+                    <button class="evento-btn" id="btnAnimar2">🎭 Fade Toggle</button>
+                    <button class="evento-btn" id="btnAnimar3">📐 Animate()</button>
+                    <button class="evento-btn" id="btnAnimar4">🔄 Reset</button>
+                </div>
+                <p style="color:#aaa; margin-top:1rem;">Haz clic en los botones para ver animaciones jQuery en acción sobre la caja roja.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== JQUERY: MANEJO DE EVENTOS ==================== -->
+    <section class="seccion" id="jquery-eventos">
+        <h2>🖱️ Manejo de Eventos con jQuery</h2>
+        <p class="subtitulo-seccion">jQuery unifica el manejo de eventos entre navegadores con métodos como <code>.on()</code>, <code>.click()</code>, <code>.hover()</code>.</p>
+        <div style="text-align:center;">
+            <div class="zona-eventos">
+                <button class="evento-btn" id="btnClick">👆 Click</button>
+                <button class="evento-btn" id="btnDblClick">👆👆 Doble Click</button>
+                <button class="evento-btn" id="btnHover">🖱️ Hover (pasa el ratón)</button>
+                <button class="evento-btn" id="btnKeydown">⌨️ Keydown (foco + tecla)</button>
+            </div>
+            <div class="contador-clicks" id="contadorEventos">Eventos detectados: <span id="numEventos">0</span></div>
+            <p id="tipoEvento" style="color:#888; min-height:24px;"></p>
+        </div>
+    </section>
+
+    <!-- ==================== JQUERY: VALIDACIÓN DE FORMULARIOS ==================== -->
+    <section class="seccion-oscura" id="jquery-validacion">
+        <div class="contenido-seccion">
+            <h2>✅ Validación de Formularios con jQuery</h2>
+            <p class="subtitulo-seccion">El formulario de la sección "Contacto" incluye validación en tiempo real usando jQuery. Aquí se explica la lógica:</p>
+            <div class="tarjetas-grid">
+                <div class="tarjeta" style="background:rgba(255,255,255,0.95);">
+                    <div class="icono-tarjeta">🔍</div>
+                    <h3>Validación en Tiempo Real</h3>
+                    <p>Se usa el evento <code>.on('input')</code> para verificar cada campo mientras el usuario escribe, mostrando feedback inmediato.</p>
+                </div>
+                <div class="tarjeta" style="background:rgba(255,255,255,0.95);">
+                    <div class="icono-tarjeta">🚫</div>
+                    <h3>Prevención de Envío</h3>
+                    <p>Con <code>e.preventDefault()</code> se detiene el envío si hay errores, evitando que datos inválidos lleguen al servidor.</p>
+                </div>
+                <div class="tarjeta" style="background:rgba(255,255,255,0.95);">
+                    <div class="icono-tarjeta">🎯</div>
+                    <h3>Patrones Regex</h3>
+                    <p>El email se valida con una expresión regular: <code>/^[^\s@]+@[^\s@]+\.[^\s@]+$/</code> para asegurar un formato correcto.</p>
+                </div>
+            </div>
+            <p style="text-align:center; margin-top:2rem; color:#ccc;">
+                ⬆️ <strong>Prueba el formulario</strong> en la sección de contacto. Deja campos vacíos o ingresa un email inválido para ver la validación en acción.
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <p>&copy; 2026 <strong>Diseño Web Responsivo & jQuery</strong> — Landing page educativa creada con 💻 HTML5, CSS3, JavaScript y <a href="https://jquery.com">jQuery</a>.</p>
+        <p style="margin-top:0.5rem; font-size:0.8rem;">Todos los conceptos demostrados: menú desplegable · grid system · carrusel · modales · formularios con validación · animaciones · manejo de eventos</p>
+    </footer>
+
+    <!-- ==================== SCRIPTS JQUERY ==================== -->
+    <script>
+        $(document).ready(function() {
+
+            // ========== NAVBAR: EFECTO SCROLL ==========
+            $(window).on('scroll', function() {
+                if ($(this).scrollTop() > 50) {
+                    $('#navbar').addClass('scrolled');
+                } else {
+                    $('#navbar').removeClass('scrolled');
+                }
+            });
+
+            // ========== MENÚ HAMBURGUESA (MÓVIL) ==========
+            $('#hamburguesa').on('click', function() {
+                $(this).toggleClass('activo');
+                $('#navLinks').toggleClass('activo');
+            });
+
+            // Cerrar menú al hacer clic en un enlace (móvil)
+            $('#navLinks a').on('click', function() {
+                if ($(window).width() <= 768) {
+                    $('#hamburguesa').removeClass('activo');
+                    $('#navLinks').removeClass('activo');
+                }
+            });
+
+            // Submenú en móvil: toggle con clic
+            $('.dropdown > a').on('click', function(e) {
+                if ($(window).width() <= 768) {
+                    e.preventDefault();
+                    $(this).siblings('.submenu').toggleClass('activo');
+                }
+            });
+
+            // ========== CARRUSEL ==========
+            var slideActual = 0;
+            var totalSlides = $('.slide').length;
+            var intervalo;
+
+            function mostrarSlide(index) {
+                $('.slide').removeClass('activo');
+                $('.slide').eq(index).addClass('activo');
+                $('#carruselPuntos span').removeClass('activo');
+                $('#carruselPuntos span').eq(index).addClass('activo');
+                slideActual = index;
+            }
+
+            function siguienteSlide() {
+                var nuevo = (slideActual + 1) % totalSlides;
+                mostrarSlide(nuevo);
+            }
+
+            function anteriorSlide() {
+                var nuevo = (slideActual - 1 + totalSlides) % totalSlides;
+                mostrarSlide(nuevo);
+            }
+
+            function iniciarCarrusel() {
+                clearInterval(intervalo);
+                intervalo = setInterval(siguienteSlide, 5000);
+            }
+
+            $('#flechaSiguiente').on('click', function() {
+                siguienteSlide();
+                iniciarCarrusel();
+            });
+            $('#flechaAnterior').on('click', function() {
+                anteriorSlide();
+                iniciarCarrusel();
+            });
+            $('#carruselPuntos span').on('click', function() {
+                var idx = parseInt($(this).data('slide'));
+                mostrarSlide(idx);
+                iniciarCarrusel();
+            });
+
+            iniciarCarrusel();
+
+            // ========== MODAL ==========
+            function abrirModal(titulo, mensaje) {
+                $('#modalTitulo').text(titulo || '¡Operación Exitosa!');
+                $('#modalMensaje').text(mensaje ||
+                    'Tu formulario ha sido procesado correctamente. Este es un modal construido con HTML, CSS y jQuery.');
+                $('#modalOverlay').addClass('activo');
+            }
+
+            function cerrarModal() {
+                $('#modalOverlay').removeClass('activo');
+            }
+
+            $('#btnAbrirModal').on('click', function() {
+                abrirModal('🧩 Modal de Ejemplo',
+                    'Este modal se abre manualmente. En una aplicación real, aparecería tras enviar un formulario o confirmar una acción importante.'
+                    );
+            });
+            $('#cerrarModal, #btnCerrarModal').on('click', cerrarModal);
+            $('#modalOverlay').on('click', function(e) {
+                if ($(e.target).is('#modalOverlay')) {
+                    cerrarModal();
+                }
+            });
+            // Cerrar modal con tecla Escape
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape' && $('#modalOverlay').hasClass('activo')) {
+                    cerrarModal();
+                }
+            });
+
+            // ========== VALIDACIÓN DE FORMULARIOS ==========
+            function validarNombre(valor) {
+                return valor.trim().length >= 3;
+            }
+
+            function validarEmail(valor) {
+                var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return regex.test(valor.trim());
+            }
+
+            function validarAsunto(valor) {
+                return valor !== '' && valor !== null;
+            }
+
+            function validarMensaje(valor) {
+                return valor.trim().length >= 10;
+            }
+
+            function mostrarErrorCampo(campoId) {
+                $('#' + campoId).addClass('error').removeClass('exito');
+            }
+
+            function mostrarExitoCampo(campoId) {
+                $('#' + campoId).removeClass('error').addClass('exito');
+            }
+
+            function limpiarCampo(campoId) {
+                $('#' + campoId).removeClass('error exito');
+            }
+
+            // Validación en tiempo real con evento 'input'
+            $('#nombre').on('input', function() {
+                if ($(this).val().length === 0) limpiarCampo('campoNombre');
+                else if (validarNombre($(this).val())) mostrarExitoCampo('campoNombre');
+                else mostrarErrorCampo('campoNombre');
+            });
+
+            $('#email').on('input', function() {
+                if ($(this).val().length === 0) limpiarCampo('campoEmail');
+                else if (validarEmail($(this).val())) mostrarExitoCampo('campoEmail');
+                else mostrarErrorCampo('campoEmail');
+            });
+
+            $('#asunto').on('change', function() {
+                if (validarAsunto($(this).val())) mostrarExitoCampo('campoAsunto');
+                else mostrarErrorCampo('campoAsunto');
+            });
+
+            $('#mensaje').on('input', function() {
+                if ($(this).val().length === 0) limpiarCampo('campoMensaje');
+                else if (validarMensaje($(this).val())) mostrarExitoCampo('campoMensaje');
+                else mostrarErrorCampo('campoMensaje');
+            });
+
+            // Envío del formulario
+            $('#btnEnviar').on('click', function(e) {
+                e.preventDefault();
+                var nombreVal = $('#nombre').val();
+                var emailVal = $('#email').val();
+                var asuntoVal = $('#asunto').val();
+                var mensajeVal = $('#mensaje').val();
+
+                var todoValido = true;
+
+                if (!validarNombre(nombreVal)) {
+                    mostrarErrorCampo('campoNombre');
+                    todoValido = false;
+                } else {
+                    mostrarExitoCampo('campoNombre');
+                }
+
+                if (!validarEmail(emailVal)) {
+                    mostrarErrorCampo('campoEmail');
+                    todoValido = false;
+                } else {
+                    mostrarExitoCampo('campoEmail');
+                }
+
+                if (!validarAsunto(asuntoVal)) {
+                    mostrarErrorCampo('campoAsunto');
+                    todoValido = false;
+                } else {
+                    mostrarExitoCampo('campoAsunto');
+                }
+
+                if (!validarMensaje(mensajeVal)) {
+                    mostrarErrorCampo('campoMensaje');
+                    todoValido = false;
+                } else {
+                    mostrarExitoCampo('campoMensaje');
+                }
+
+                if (todoValido) {
+                    $('#mensajeExito').addClass('visible');
+                    abrirModal('✅ Formulario Enviado',
+                        'Gracias, <strong>' + nombreVal.trim() +
+                        '</strong>. Hemos recibido tu mensaje sobre <em>' + asuntoVal +
+                        '</em>. Te contactaremos pronto a <strong>' + emailVal.trim() +
+                        '</strong>.');
+                    // Limpiar formulario
+                    $('#formularioContacto')[0].reset();
+                    $('.campo').removeClass('error exito');
+                    // Ocultar mensaje de éxito después de 5s
+                    setTimeout(function() {
+                        $('#mensajeExito').removeClass('visible');
+                    }, 5000);
+                } else {
+                    $('#mensajeExito').removeClass('visible');
+                    // Scroll suave al primer error
+                    var primerError = $('.campo.error').first();
+                    if (primerError.length) {
+                        $('html, body').animate({
+                            scrollTop: primerError.offset().top - 100
+                        }, 500);
+                    }
+                }
+            });
+
+            // ========== ANIMACIONES JQUERY ==========
+            $('#btnAnimar1').on('click', function() {
+                $('#cajaAnimada').slideToggle(500);
+            });
+            $('#btnAnimar2').on('click', function() {
+                $('#cajaAnimada').fadeToggle(600);
+            });
+            $('#btnAnimar3').on('click', function() {
+                $('#cajaAnimada').animate({
+                    width: 'toggle',
+                    height: 'toggle',
+                    opacity: 'toggle',
+                    borderRadius: '50%'
+                }, 700, function() {
+                    // Callback al terminar
+                    $(this).css({ borderRadius: '16px' });
+                });
+            });
+            $('#btnAnimar4').on('click', function() {
+                $('#cajaAnimada').stop(true, true).css({
+                    width: '100px',
+                    height: '100px',
+                    opacity: '1',
+                    borderRadius: '16px',
+                    display: 'flex'
+                });
+            });
+
+            // ========== MANEJO DE EVENTOS ==========
+            var contadorEventos = 0;
+
+            function incrementarContador(tipo) {
+                contadorEventos++;
+                $('#numEventos').text(contadorEventos);
+                $('#tipoEvento').text('Último evento: ' + tipo).fadeIn(200);
+            }
+
+            $('#btnClick').on('click', function() {
+                incrementarContador('Click simple');
+                $(this).css('transform', 'scale(0.9)').animate({ transform: 'scale(1)' }, 200);
+            });
+            $('#btnDblClick').on('dblclick', function() {
+                incrementarContador('Doble Click');
+                $(this).css('background', '#e94560').animate({ backgroundColor: '#0f3460' }, 400);
+            });
+            $('#btnHover').hover(
+                function() {
+                    incrementarContador('Hover (entrada)');
+                    $(this).text('🖱️ ¡Estás sobre mí!');
+                },
+                function() {
+                    $(this).text('🖱️ Hover (pasa el ratón)');
+                }
+            );
+            $('#btnKeydown').on('keydown', function(e) {
+                incrementarContador('Keydown: tecla "' + e.key + '"');
+                $(this).text('⌨️ Tecla: ' + e.key);
+                setTimeout(() => {
+                    $(this).text('⌨️ Keydown (foco + tecla)');
+                }, 800);
+            });
+
+            // ========== SMOOTH SCROLL PARA ANCLAS ==========
+            $('a[href^="#"]').on('click', function(e) {
+                var destino = $(this.getAttribute('href'));
+                if (destino.length && $(this).closest('.submenu').length === 0) {
+                    e.preventDefault();
+                    $('html, body').animate({
+                        scrollTop: destino.offset().top - 68
+                    }, 700);
+                }
+            });
+
+            // ========== RESALTAR SECCIÓN ACTIVA EN NAV ==========
+            $(window).on('scroll', function() {
+                var scrollPos = $(this).scrollTop() + 100;
+                $('.seccion, .seccion-oscura').each(function() {
+                    var top = $(this).offset().top;
+                    var bottom = top + $(this).outerHeight();
+                    var id = $(this).attr('id');
+                    if (scrollPos >= top && scrollPos <= bottom && id) {
+                        $('#navLinks a').removeClass('activo');
+                        $('#navLinks a[href="#' + id + '"]').addClass('activo');
+                    }
+                });
+            });
+
+            console.log('✅ Landing page "Diseño Web Responsivo & jQuery" cargada correctamente.');
+            console.log('📋 Todos los módulos están funcionando: menú desplegable, carrusel, modal, validación, animaciones y eventos.');
+        });
+    </script>
+</body>
+</html>
